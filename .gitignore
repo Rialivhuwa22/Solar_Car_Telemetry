@@ -1,0 +1,45 @@
+# STM32CubeIDE build output
+Debug/
+Release/
+
+# Eclipse workspace metadata
+.metadata/
+
+# Compiled files
+*.o
+*.d
+*.elf
+*.map
+*.list
+
+# IDE temporary files
+
+# JetBrains IDE
+.idea/
+
+# .NET build output
+bin/
+obj/
+
+# Node.js
+node_modules/
+dist/
+build/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Private configuration
+appsettings.Development.json
+secrets.json
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Core/Src/main_backup.c.txt

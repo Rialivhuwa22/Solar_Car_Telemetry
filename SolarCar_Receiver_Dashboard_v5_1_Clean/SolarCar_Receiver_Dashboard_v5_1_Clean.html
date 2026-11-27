@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar Car Telemetry Dashboard v5.1 — STM32 v8.1</title>
+<style>
+:root{color-scheme:dark;--page:#0b1220;--panel:#121e2f;--panel2:#17263b;--border:#2b3a52;--text:#f1f5fc;--muted:#9eafc6;--solar:#f5b84f;--battery:#56cbac;--blue:#8cb3ff;--good:#65d8a1;--bad:#ff8888}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--page);color:var(--text);line-height:1.4}button{border:1px solid #52647b;background:#22344c;color:#fff;border-radius:9px;padding:10px 15px;cursor:pointer;font:inherit;font-weight:600}button:hover:not(:disabled){background:#314965}button:focus-visible{outline:3px solid #8cb3ff;outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:#d9e9ff;border-color:#d9e9ff;color:#10233b}button.primary:hover:not(:disabled){background:#fff}button.secondary{background:transparent;border-color:var(--border)}.wrap{max-width:1220px;margin:auto;padding:27px 25px 50px}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:var(--blue);font-size:11px;font-weight:700}.header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}.header h1{font-size:clamp(25px,3vw,36px);line-height:1.15;margin:5px 0 7px;letter-spacing:-.035em}.sub{font-size:14px;color:var(--muted);max-width:720px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:5px}.statusbar{margin:20px 0 21px;background:#152238;border:1px solid var(--border);border-radius:12px;padding:11px 15px;display:flex;gap:10px 21px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:13px}.statusbar strong{color:var(--text)}.pill{padding:5px 10px;border-radius:50px;border:1px solid #64748b;color:#c9d5e6;font-size:12px;font-weight:650}.pill.good{border-color:#327d64;background:#173c34;color:#8cf0c0}.pill.warning{border-color:#8b6c3e;background:#3b3020;color:#ffdc99}.pill.bad{border-color:#8b4e54;background:#3b252b;color:#ffaaa9}.dot{width:9px;height:9px;display:inline-block;border-radius:50%;background:#8b9aaf;margin-right:6px}.dot.good{background:var(--good)}.dot.bad{background:var(--bad)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:20px;min-width:0}.card h2{font-size:16px;margin:0;font-weight:650}.card .kicker{font-size:12px;color:var(--muted)}.cardtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.chip{padding:5px 8px;border-radius:7px;font-size:11px;background:#1b3048;color:#c7daf4}.mainnumber{font-size:clamp(29px,4vw,43px);letter-spacing:-.055em;font-variant-numeric:tabular-nums;font-weight:700;line-height:1.2;margin:20px 0 6px}.unit{font-size:16px;color:var(--muted);font-weight:500;letter-spacing:0}.accent-solar{color:var(--solar)}.accent-battery{color:var(--battery)}.two-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0 15px}.value{background:#19283b;border-radius:9px;padding:10px 12px}.value .val{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}.smalllabel{font-size:11px;letter-spacing:.03em;color:var(--muted);margin-bottom:4px}.spark{width:100%;height:68px;display:block;border-bottom:1px solid #2d3c52;background:linear-gradient(180deg,transparent,#17253a);border-radius:6px}.middle{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.gpsdetail{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.gpsdetail .wide{grid-column:1/-1}.big{font-size:29px;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.detailvalue{font-size:18px;font-variant-numeric:tabular-nums;font-weight:650}.fine{font-size:12px;color:var(--muted)}.footer-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(270px,1fr);gap:16px;margin-top:16px}.raw{margin-top:12px;background:#091524;padding:13px;border:1px solid #25354a;border-radius:8px;height:185px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12px/1.55 Consolas,'Cascadia Mono',monospace;color:#c8d7ea}.packet{background:#091524;border:1px solid #25354a;border-radius:8px;padding:12px;min-height:56px;word-break:break-all;font:12px/1.6 Consolas,'Cascadia Mono',monospace;color:#aee0fe;margin-top:12px}.muted{color:var(--muted)}.note{font-size:12px;color:var(--muted);margin-top:14px}.legend{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.legend b{width:11px;height:11px;border-radius:4px;display:inline-block;background:var(--battery)}.inline{display:inline-block}.countblock{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:15px}.countnum{font-size:25px;font-weight:700;font-variant-numeric:tabular-nums}.rowline{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}.error{margin-top:12px;color:#ffbdba;font-size:13px;min-height:18px}.hint{font-size:12px;color:var(--muted);margin-top:9px}.hide{display:none!important}.note.error-text{color:#ffaaa9}.gps-context{margin-top:12px}.warning-inline{color:#ffdc99}.statusbar .pill{white-space:nowrap}.hall-values{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 13px}.hall-values .value .val{font-size:17px}@media(max-width:850px){.grid,.middle,.footer-grid{grid-template-columns:1fr}.wrap{padding:20px 14px 35px}}@media(max-width:480px){.two-values{grid-template-columns:repeat(2,minmax(0,1fr))}.two-values .value:last-child{grid-column:1/-1}.card{padding:16px}.statusbar{gap:10px}.two-values{gap:8px}.value .val{font-size:17px}.actions{width:100%}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div><div class="eyebrow">STM32F446RE · SX1278 · INA219</div><h1>Solar car telemetry dashboard</h1><div class="sub">Dashboard v5.1 · STM32 firmware v8.1 · dual SX1278 bench test · USB serial (115200 baud). No Wi-Fi or separate receiving controller.</div></div>
+    <div class="actions"><button id="connect" class="primary">Connect serial</button><button id="disconnect" disabled>Disconnect</button><button id="demo" class="secondary">Try demo</button><button id="testAlerts" class="secondary">Test alerts</button><button id="export" class="secondary" disabled>Export CSV</button></div>
+  </div>
+  <div class="statusbar">
+    <span><span id="portDot" class="dot"></span><strong id="portStatus">Not connected</strong></span>
+    <span id="radioPill" class="pill">Receiver: waiting</span><span id="freshness" class="pill">Telemetry: disconnected</span>
+    <span>Mode: <strong id="mode">—</strong></span><span>Packet: <strong id="sequence">—</strong></span><span>Estimated missed packets: <strong id="missed">0</strong></span><span>RSSI: <strong id="rssi">—</strong></span><span>SNR: <strong id="snr">—</strong></span>
+    <span>Last verified packet: <strong id="lastPacket">—</strong></span>
+    <span>Source: <strong id="source">—</strong></span>
+  </div>
+  <div class="grid">
+    <section class="card"><div class="cardtop"><div><div class="eyebrow accent-battery">Energy source</div><h2>Battery INA219 <span class="fine">0x40</span></h2></div><span class="chip">1 kΩ test load</span></div><div class="mainnumber accent-battery"><span id="bv">—</span> <span class="unit">V</span></div><div class="two-values"><div class="value"><div class="smalllabel">Current</div><div class="val"><span id="bi">—</span> <span class="unit">mA</span></div></div><div class="value"><div class="smalllabel">Load power</div><div class="val"><span id="bp">—</span> <span class="unit">mW</span></div></div><div class="value"><div class="smalllabel">Reference SOC*</div><div class="val"><span id="bpc" title="Reference-only estimate; not calibrated to the installed LiPo">—</span> <span class="unit">%</span></div></div></div><svg id="bchart" class="spark" viewBox="0 0 400 68" preserveAspectRatio="none" aria-label="Battery voltage trend"><path d="M0 54 H400 M0 34 H400 M0 14 H400" stroke="#29384e" stroke-width="1"/><polyline id="bline" points="" fill="none" stroke="#56cbac" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><div class="hint">Battery voltage trend · *reference-only voltage-based SOC, not calibrated to this LiPo. Do not treat the percentage as measured remaining charge.</div></section>
+    <section class="card"><div class="cardtop"><div><div class="eyebrow accent-solar">Energy source</div><h2>Solar INA219 <span class="fine">0x41</span></h2></div><span class="chip">1 kΩ test load</span></div><div class="mainnumber accent-solar"><span id="sv">—</span> <span class="unit">V</span></div><div class="two-values"><div class="value"><div class="smalllabel">Current</div><div class="val"><span id="si">—</span> <span class="unit">mA</span></div></div><div class="value"><div class="smalllabel">Load power</div><div class="val"><span id="sp">—</span> <span class="unit">mW</span></div></div><div class="value"><div class="smalllabel">Load / rated panel</div><div class="val"><span id="spc">—</span> <span class="unit">%</span></div></div></div><svg id="schart" class="spark" viewBox="0 0 400 68" preserveAspectRatio="none" aria-label="Solar voltage trend"><path d="M0 54 H400 M0 34 H400 M0 14 H400" stroke="#29384e" stroke-width="1"/><polyline id="sline" points="" fill="none" stroke="#f5b84f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><div class="hint">Solar voltage trend · output % = measured 1 kΩ load power / 2,000 mW rated panel power. This is NOT sunlight strength or available panel power.</div></section>
+  </div>
+  <p class="note" style="margin-top:12px;margin-bottom:0">Percentage notes: battery SOC is an uncalibrated reference estimate, not measured capacity; solar % is the 1 kΩ test-load power divided by the panel’s 2 W rating, not sunlight strength or charging efficiency.</p>
+  <div class="middle">
+    <section class="card"><div class="cardtop"><h2>Wheel / Hall sensor</h2><span class="chip">PA0</span></div><div class="mainnumber"><span id="rpm">—</span> <span class="unit">RPM</span></div><div class="value" style="margin:10px 0 12px"><div class="smalllabel">Estimated wheel speed</div><div class="val"><span id="wheelSpeed">—</span> <span class="unit">km/h</span></div></div><div class="hall-values"><div class="value"><div class="smalllabel">Pulses in latest sample</div><div class="val" id="hallPulses">—</div></div><div class="value"><div class="smalllabel">Total pulses since restart</div><div class="val" id="hallTotal">—</div></div></div><div class="fine">Uses 1 assumed pulse per wheel revolution and an estimated 66 mm tyre diameter. Actual moving-car speed is not calibrated.</div><div class="hint" id="hallTime">Hall counters appear when the STM32 sends a local COM3 diagnostic line (about every 5 seconds).</div></section>
+    <section class="card"><div class="cardtop"><h2>GPS receiver <span class="fine">· NEO-M8N</span></h2><span class="pill" id="gpsPill">Waiting</span></div><div class="gpsdetail"><div><div class="smalllabel" id="latLabel">Latitude</div><div id="lat" class="detailvalue">—</div></div><div><div class="smalllabel" id="lonLabel">Longitude</div><div id="lon" class="detailvalue">—</div></div><div class="wide"><div class="smalllabel">GPS speed</div><div class="big"><span id="speed">—</span> <span class="unit">km/h</span></div></div></div><div id="gpsInfo" class="hint" role="status">No valid GPS position received yet.</div></section>
+  </div>
+  <div class="footer-grid">
+    <section class="card"><div class="rowline"><h2>Received LoRa packet</h2><span class="fine" id="packetBytes">—</span></div><div class="packet" id="packet">Waiting for LoRa 2 RX...</div><div class="rowline" style="margin-top:15px"><h2>Serial monitor</h2><button class="secondary" id="clearLog">Clear log</button></div><div class="raw" id="rawLog" role="log" aria-live="off">Open this file in Edge or Chrome. Disconnect COM3 in STM32CubeIDE, then select Connect serial.</div></section>
+    <section class="card"><h2>Receiver checks</h2><div class="countblock"><div class="value"><div class="smalllabel">Verified packets</div><div class="countnum" id="verified">0</div></div><div class="value"><div class="smalllabel">Failed checks</div><div class="countnum" id="failed">0</div></div></div><div class="note" id="quality">Waiting for a valid LoRa receive result.</div><div class="note" id="lastRadioError">No radio errors in this session.</div><div class="error" id="error" role="alert"></div><div class="note">Bench mode: both SX1278 modules are connected to the same STM32. PASS confirms matching TX/RX payloads on the board; range to an independent ground station has not been tested.</div><div class="note">CSV is held in this browser tab until exported. It contains verified packet values; local Hall diagnostic counts are shown separately and are not packet-synchronised.</div></section>
+  </div>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const state={port:null,reader:null,active:false,mode:'idle',bytes:'',pending:null,stats:{verified:0,failed:0,missed:0,duplicates:0},lastSeq:null,history:{battery:[],solar:[]},csv:[],lines:[],lastVerified:0,connectedAt:0,gpsLastFix:null,lastRadioError:null,disconnectRequested:false,token:0};
+const MAX_LOG=140, MAX_CHART=80, MAX_CSV=12000, TELEMETRY_TIMEOUT_MS=20000;
+const rxPattern=/^LoRa 2 RX <-\s*(T=[^\r\n]*?)\s+\((\d+) bytes\)$/;
+function setText(id,value){$(id).textContent=String(value);}
+function showError(message){setText('error',message||'');}
+function addLog(line){if(!line.trim())return;state.lines.push(line);if(state.lines.length>MAX_LOG)state.lines.shift();const el=$('rawLog');let nearBottom=el.scrollHeight-el.scrollTop-el.clientHeight<75;el.textContent=state.lines.join('\n');if(nearBottom)el.scrollTop=el.scrollHeight;}
+function fmt(n,d=1){return Number.isFinite(n)?n.toFixed(d):'—'}
+function clamp(n,lo,hi){return Math.min(hi,Math.max(lo,n))}
+// Approximate reference cell OCV-to-SOC, not a calibration of the user's battery.
+// Source: Analog Devices lithium-ion reference cell OCV table (9 breakpoints).
+// Terminal voltage during charging / loading and chemistry/temperature affect accuracy.
+const SOC_LOOKUP=[[3.305545,0],[3.674776,5],[3.686654,10],[3.762185,25],
+                  [3.793250,40],[3.841219,55],[3.884009,60],[4.026773,82.5],[4.177454,100]];
+function batteryPercent(v){
+  if(!Number.isFinite(v))return null;
+  if(v<=SOC_LOOKUP[0][0])return 0;
+  if(v>=SOC_LOOKUP[SOC_LOOKUP.length-1][0])return 100;
+  for(let i=1;i<SOC_LOOKUP.length;i++){
+    const [hiV,hiPct]=SOC_LOOKUP[i], [loV,loPct]=SOC_LOOKUP[i-1];
+    if(v<=hiV){
+      const estimate=loPct+(v-loV)*(hiPct-loPct)/(hiV-loV);
+      return Math.round(estimate/5)*5; // 5% increments avoid implying precision
+    }
+  }
+  return null;
+}
+function solarPercent(powerMilliwatts){
+  if(!Number.isFinite(powerMilliwatts))return null;
+  return (100*clamp(powerMilliwatts,0,2000)/2000);
+}
+function gpsStateName(g){return ({A:'Valid fix',V:'No fix',N:'Waiting',S:'Stale'})[g]||'Unknown'}
+function decodePayload(payload){
+  // W is optional for backward compatibility with v6/v7. W units: 0.01 km/h.
+  const m=payload.match(/^T=([A-Z]),S=([^,]+),B=([^,]+)(?:,P=([^,]+))?,R=(\d+)(?:,W=(\d+))?(?:,Q=(\d+))?,G=([AVNS])(?:,(-?\d+),(-?\d+),([0-9]+|X))?$/);
+  if(!m)return null;
+  const sensor=x=>{const a=x.match(/^(\d+)\/(-?\d+)$/);return a?{voltage:Number(a[1])/1000,current:Number(a[2])/10}:null};
+  const solar=sensor(m[2]),battery=sensor(m[3]);
+  let powers=null;
+  if(m[4]){const p=m[4].match(/^(-?\d+)\/(-?\d+)$/);if(p)powers={solar:Number(p[1])/10,battery:Number(p[2])/10}}
+  const wheelSpeed=m[6]!==undefined?Number(m[6])/100:null;
+  if(wheelSpeed!==null && (!Number.isFinite(wheelSpeed)||wheelSpeed<0||wheelSpeed>9999))return null;
+  const sequence=m[7]!==undefined?Number(m[7]):null;
+  if(sequence!==null && (!Number.isSafeInteger(sequence)||sequence<0||sequence>65535))return null;
+  return {type:m[1],solar,battery,powers,rpm:Number(m[5])/10,wheelSpeed,sequence,
+    gps:{state:m[8],lat:m[9]!==undefined?Number(m[9])/100000:null,lon:m[10]!==undefined?Number(m[10])/100000:null,speed:m[11]!==undefined&&m[11]!=='X'?Number(m[11])/10:null},raw:payload};
+}
+function markSequence(sequence){
+  if(sequence===null)return;
+  setText('sequence',sequence);
+  if(state.lastSeq!==null){
+    const distance=(sequence-state.lastSeq+65536)%65536;
+    if(distance===0){state.stats.duplicates++;return;}
+    // A very large backward-looking jump is treated as a transmitter restart,
+    // not thousands of dropped packets. Wrap 65535->0 works normally.
+    if(distance>1&&distance<32768)state.stats.missed+=distance-1;
+  }
+  state.lastSeq=sequence;
+  setText('missed',state.stats.missed);
+}
+function drawSpark(id,values){if(!values.length){$(id).setAttribute('points','');return}let lo=Math.min(...values),hi=Math.max(...values);if(hi-lo<.05){const mid=(hi+lo)/2;lo=mid-.05;hi=mid+.05}let pts=values.map((v,i)=>{const x=values.length===1?200:i*400/(values.length-1);const y=60-52*((v-lo)/(hi-lo));return `${x.toFixed(1)},${y.toFixed(1)}`}).join(' ');$(id).setAttribute('points',pts)}
+function radioPill(label,kind){const el=$('radioPill');el.textContent=label;el.className='pill'+(kind?' '+kind:'')}
+function gpsPill(label,kind){const el=$('gpsPill');el.textContent=label;el.className='pill'+(kind?' '+kind:'')}
+function freshnessPill(label,kind){const el=$('freshness');el.textContent=label;el.className='pill'+(kind?' '+kind:'')}
+function updateGpsDisplay(gps,now=new Date()){
+  if(gps.state==='A'&&Number.isFinite(gps.lat)&&Number.isFinite(gps.lon)){
+    state.gpsLastFix={lat:gps.lat,lon:gps.lon,time:now};
+    setText('lat',fmt(gps.lat,5));setText('lon',fmt(gps.lon,5));setText('speed',gps.speed===null?'—':fmt(gps.speed));
+    setText('latLabel','Latitude');setText('lonLabel','Longitude');
+    setText('gpsInfo','Current valid GPS position.');gpsPill('Valid fix','good');
+    return;
+  }
+  setText('speed','—'); // Never report an old GPS speed as current.
+  if(state.gpsLastFix){
+    const fix=state.gpsLastFix;
+    setText('lat',fmt(fix.lat,5));setText('lon',fmt(fix.lon,5));
+    setText('latLabel','Last known latitude');setText('lonLabel','Last known longitude');
+    setText('gpsInfo','Last valid fix: '+fix.time.toLocaleTimeString()+'. Historical position, not a live location.');
+    gpsPill(gps.state==='V'?'No fix · last known':'Last known position','warning');
+  }else{
+    setText('lat','—');setText('lon','—');
+    setText('latLabel','Latitude');setText('lonLabel','Longitude');
+    setText('gpsInfo','No valid GPS position received in this session.');
+    gpsPill(gpsStateName(gps.state),gps.state==='V'?'warning':'');
+  }
+}
+function updateFreshness(now=Date.now()){
+  if(state.mode==='idle'||(!state.active&&state.mode!=='demo')){
+    freshnessPill('Telemetry: disconnected','warning');return;
+  }
+  const reference=state.lastVerified||state.connectedAt||now;
+  const seconds=Math.max(0,Math.floor((now-reference)/1000));
+  if(state.lastVerified && now-state.lastVerified<=TELEMETRY_TIMEOUT_MS){
+    freshnessPill(state.mode==='demo'?'Telemetry: demo':'Telemetry: live','good');return;
+  }
+  if(!state.lastVerified&&now-reference<=TELEMETRY_TIMEOUT_MS){
+    freshnessPill('Telemetry: waiting for first packet','');return;
+  }
+  freshnessPill(state.lastVerified?'Telemetry: stale ('+seconds+' s)':'Telemetry: no packets ('+seconds+' s)','bad');
+  if(state.gpsLastFix)updateGpsDisplay({state:'S'},new Date(now));
+  if(state.mode==='serial'&&state.active){radioPill('Receiver: no recent packet','warning');}
+}
+function showRadioError(message,now=new Date()){
+  state.lastRadioError={message,time:now};
+  setText('lastRadioError','Last receiver error: '+message+' at '+now.toLocaleTimeString()+' ('+state.stats.failed+' failed checks this session).');
+  $('lastRadioError').className='note error-text';
+}
+function showDisconnectedGps(){
+  if(state.gpsLastFix){updateGpsDisplay({state:'S'},new Date());}
+  else {gpsPill('Disconnected','warning');setText('speed','—');}
+}
+function renderFrame(frame,now=new Date(),verificationMethod="LOOPBACK",signal=null){
+  setText('mode',frame.type==='B'?'Bench / test-load':frame.type);
+  setText('bv',frame.battery?fmt(frame.battery.voltage,3):'—');setText('bi',frame.battery?fmt(frame.battery.current):'—');setText('bp',frame.powers?fmt(frame.powers.battery):'—');setText('bpc',frame.battery?batteryPercent(frame.battery.voltage):'—');
+  setText('sv',frame.solar?fmt(frame.solar.voltage,3):'—');setText('si',frame.solar?fmt(frame.solar.current):'—');setText('sp',frame.powers?fmt(frame.powers.solar):'—');setText('spc',frame.powers?fmt(solarPercent(frame.powers.solar),2):'—');
+  setText('rpm',fmt(frame.rpm));setText('wheelSpeed',frame.wheelSpeed===null?'—':fmt(frame.wheelSpeed,2));updateGpsDisplay(frame.gps,now);
+  if(frame.battery){state.history.battery.push(frame.battery.voltage);if(state.history.battery.length>MAX_CHART)state.history.battery.shift();drawSpark('bline',state.history.battery)}
+  if(frame.solar){state.history.solar.push(frame.solar.voltage);if(state.history.solar.length>MAX_CHART)state.history.solar.shift();drawSpark('sline',state.history.solar)}
+  setText('lastPacket',now.toLocaleTimeString());setText('packet',frame.raw);
+  state.lastVerified=Date.now();updateFreshness();
+  if(state.csv.length<MAX_CSV){state.csv.push({time:now.toISOString(),frame,verificationMethod,signal});$('export').disabled=false}
+}
+function setButtons(){const c=state.active; $('connect').disabled=c; $('disconnect').disabled=!c; $('demo').disabled=c;$('testAlerts').disabled=c;}
+function handleLine(raw){const line=raw.trim();if(!line)return;addLog(line);
+  // Hall diagnostics come from local STM32 USART2 output, not the LoRa payload.
+  // Display them separately so a pulse count is never mistaken for radio telemetry.
+  const hall=line.match(/^Hall: Pulses=(\d+) \| Total=(\d+) \| RPM=(\d+(?:\.\d+)?) \| Wheel=(\d+(?:\.\d+)?) km\/h \(est\)$/);
+  if(hall){
+    setText('hallPulses',Number(hall[1]));
+    setText('hallTotal',Number(hall[2]));
+    setText('hallTime','Latest local Hall sample at '+new Date().toLocaleTimeString()+'. These counts are not fields in the LoRa packet.');
+    return;
+  }
+  const match=line.match(rxPattern);
+  if(match){const parsed=decodePayload(match[1]);state.pending=parsed?{frame:parsed,bytes:Number(match[2]),signal:null}:null;setText('packet',match[1]);setText('packetBytes',`${match[2]} bytes · awaiting verification`);if(!parsed){showError('Received a packet with an unsupported format. Check firmware version.')}return}
+  const signal=line.match(/^LORA SIGNAL: RSSI=(-?\d+) dBm SNR=(-?\d+(?:\.\d+)?) dB$/);
+  if(signal){
+    const values={rssi:Number(signal[1]),snr:Number(signal[2])};
+    if(state.pending)state.pending.signal=values;
+    setText('rssi',`${values.rssi} dBm`);setText('snr',`${values.snr.toFixed(1)} dB`);
+    return;
+  }
+  if(line==='WIRELESS LINK: PASS'||line==='WIRELESS LINK: CRC PASS'){
+    if(state.pending){
+      const method=line==='WIRELESS LINK: PASS'?'LOOPBACK':'CRC';
+      const packet=state.pending.frame;
+      markSequence(packet.sequence);
+      state.stats.verified++;
+      renderFrame(packet,new Date(),method,state.pending.signal);
+      setText('packetBytes',`${state.pending.bytes} bytes · ${method==='CRC'?'CRC accepted':'loopback match'}`);
+      setText('verified',state.stats.verified);radioPill(method==='CRC'?'Receiver: CRC PASS':'Receiver: PASS','good');
+      setText('quality',method==='CRC'?'Remote radio delivered a packet with CRC enabled. This does not prove every transmitted packet arrived.':'Bench: LoRa 2 received data matching the transmitted packet.');
+      showError('');state.pending=null;
+    }
+    return;
+  }
+  if(/^(WIRELESS LINK: (PAYLOAD MISMATCH)|LoRa 2: RX (TIMEOUT|CRC ERROR)|LORA SPI ERROR|TX FAILED:)/.test(line)){
+    state.stats.failed++;setText('failed',state.stats.failed);radioPill('Receiver: error','bad');setText('quality',line);showRadioError(line);state.pending=null;return;
+  }
+}
+function readChunk(chunk){state.bytes+=chunk;let idx;while((idx=state.bytes.indexOf('\n'))!==-1){const line=state.bytes.slice(0,idx);state.bytes=state.bytes.slice(idx+1);handleLine(line)}if(state.bytes.length>8192)state.bytes=state.bytes.slice(-8192)}
+function resetData(){state.pending=null;state.stats={verified:0,failed:0,missed:0,duplicates:0};state.lastSeq=null;state.history={battery:[],solar:[]};state.csv=[];state.lines=[];state.lastVerified=0;state.connectedAt=Date.now();state.gpsLastFix=null;state.lastRadioError=null;['bv','bi','bp','bpc','sv','si','sp','spc','rpm','wheelSpeed','hallPulses','hallTotal','lat','lon','speed'].forEach(id=>setText(id,'—'));setText('mode','—');setText('sequence','—');setText('missed',0);setText('rssi','—');setText('snr','—');setText('lastPacket','—');setText('verified',0);setText('failed',0);setText('packet','Waiting for LoRa 2 RX...');setText('packetBytes','—');setText('quality','Waiting for a valid LoRa receive result.');setText('lastRadioError','No radio errors in this session.');$('lastRadioError').className='note';setText('gpsInfo','No valid GPS position received in this session.');setText('hallTime','Waiting for STM32 Hall diagnostic line on COM3.');setText('latLabel','Latitude');setText('lonLabel','Longitude');freshnessPill('Telemetry: waiting for first packet','');drawSpark('bline',[]);drawSpark('sline',[]);gpsPill('Waiting','');radioPill('Receiver: waiting','');$('export').disabled=true;showError('')}
+async function connectSerial(){showError('');if(!('serial' in navigator)){showError('Serial access is unavailable. Open this HTML in current Microsoft Edge or Google Chrome (not an embedded preview).');return}
+  try{const port=await navigator.serial.requestPort();await port.open({baudRate:115200});state.port=port;state.active=true;state.disconnectRequested=false;const token=++state.token;state.mode='serial';state.bytes='';resetData();setText('source','USB serial (COM3 if selected)');setText('portStatus','Connected · 115200 baud');$('portDot').className='dot good';setButtons();updateFreshness();const decoder=new TextDecoder();
+    while(state.active&&token===state.token&&port.readable){const reader=port.readable.getReader();state.reader=reader;try{while(state.active&&token===state.token){const {value,done}=await reader.read();if(done)break;if(value)readChunk(decoder.decode(value,{stream:true}))}}finally{try{reader.releaseLock()}catch(e){}state.reader=null}}
+    if(state.active&&token===state.token)showError('Serial connection ended. Reconnect the device to continue.');
+  }catch(err){if(err&&err.name!=='NotFoundError')showError('Could not open serial port: '+(err.message||err)+'. Close COM3 in STM32CubeIDE and try again.');}
+  finally{if(state.port){try{await state.port.close()}catch(e){}state.port=null}state.active=false;state.reader=null;state.mode='idle';setButtons();setText('portStatus','Not connected');$('portDot').className='dot';if(state.lastVerified)radioPill('Receiver: disconnected','warning');showDisconnectedGps();updateFreshness();}}
+async function disconnectSerial(){state.disconnectRequested=true;state.active=false;state.token++;try{if(state.reader)await state.reader.cancel()}catch(e){}/* connectSerial finally closes port and updates controls */}
+function demo(){state.mode='demo';state.active=false;resetData();setText('portStatus','Demo · no serial port');setText('source','Sample data');$('portDot').className='dot';const examples=[
+'T=B,S=232/0,B=3764/39,P=0/147,R=0,W=0,Q=1,G=V',
+'T=B,S=220/-2,B=3760/37,P=0/139,R=600,W=75,Q=2,G=V',
+'T=B,S=231/1,B=3764/38,P=0/143,R=0,W=0,Q=4,G=A,-3395449,1870007,1'
+];examples.forEach(p=>{handleLine('LoRa 2 RX <- '+p+' ('+p.length+' bytes)');handleLine('WIRELESS LINK: PASS')});handleLine('Hall: Pulses=3 | Total=19 | RPM=34.4 | Wheel=0.43 km/h (est)');radioPill('Demo · sample data','warning');updateFreshness();showError('Demo only. Press Connect serial for actual measurements.');}
+function demoAlerts(){
+  if(state.active)return;
+  demo();
+  const lost='T=B,S=220/0,B=3760/37,P=0/139,R=0,W=0,Q=5,G=V';
+  handleLine('LoRa 2 RX <- '+lost+' ('+lost.length+' bytes)');handleLine('WIRELESS LINK: PASS');
+  handleLine('LoRa 2: RX CRC ERROR');
+  state.lastVerified=Date.now()-26000;
+  setText('lastPacket',new Date(state.lastVerified).toLocaleTimeString());
+  updateFreshness();setText('source','Demo: simulated GPS loss, radio error and telemetry timeout');
+  showError('Alert demonstration only. These are simulated conditions, not live STM32 faults.');
+}
+function csvCell(v){return v==null?'':String(v)}
+function saveCsv(){if(!state.csv.length)return;const header=['timestamp_utc','test_mode','solar_voltage_V','solar_current_mA','solar_power_mW','solar_load_percent_of_2W','battery_voltage_V','battery_current_mA','battery_power_mW','battery_soc_approx_pct','hall_rpm','wheel_speed_est_kmh','gps_status','latitude_deg','longitude_deg','gps_speed_kmh','lora_verified','packet_sequence','verification_method','rssi_dBm','snr_dB'];const rows=state.csv.map(({time,frame:f,verificationMethod,signal})=>[time,f.type,f.solar?.voltage,f.solar?.current,f.powers?.solar,solarPercent(f.powers?.solar),f.battery?.voltage,f.battery?.current,f.powers?.battery,batteryPercent(f.battery?.voltage),f.rpm,f.wheelSpeed,f.gps.state,f.gps.lat,f.gps.lon,f.gps.speed,'PASS',f.sequence,verificationMethod,signal?.rssi,signal?.snr].map(csvCell).join(','));const blob=new Blob([header.join(',')+'\r\n'+rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='solar_car_telemetry_'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
+$('connect').addEventListener('click',connectSerial);$('disconnect').addEventListener('click',disconnectSerial);$('demo').addEventListener('click',demo);$('testAlerts').addEventListener('click',demoAlerts);$('export').addEventListener('click',saveCsv);$('clearLog').addEventListener('click',()=>{state.lines=[];$('rawLog').textContent=''});
+setButtons();setInterval(updateFreshness,1000);
+</script>
+</body>
+</html>
