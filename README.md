@@ -14,6 +14,15 @@ The received telemetry data is presented through a web-based dashboard, enabling
 
 The project combines embedded firmware development, sensor integration, long-range wireless communication, Wi-Fi networking, and web-based visualisation to support real-time solar vehicle performance monitoring.
 
+
+## Hardware Implementation
+
+### Hardware Setup
+![Solar Car Telemetry Hardware Setup](images/Hardware_setup.jpeg)
+
+### Electronic Wiring
+![Solar Car Telemetry Electronic Wiring](images/electronic_wiring.jpeg)
+
 ## Key Features
 
 - **Battery Monitoring:** Measures battery voltage and current using the INA219 sensor.
